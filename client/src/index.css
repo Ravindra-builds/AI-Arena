@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-glass: rgba(255, 255, 255, 0.05);
+  --color-glassBorder: rgba(255, 255, 255, 0.1);
+  --background-image-glass-gradient: linear-gradient(to bottom right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+}
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-slate-100 min-h-screen overflow-x-hidden;
+    background-image: radial-gradient(circle at 50% -20%, #1e293b, #020617);
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-glass-gradient backdrop-blur-lg border border-glassBorder rounded-2xl shadow-2xl;
+  }
+  .glass-button {
+    @apply bg-blue-600/80 hover:bg-blue-500 backdrop-blur-md border border-blue-400/50 rounded-lg transition-all duration-300 font-medium tracking-wide shadow-lg shadow-blue-900/20;
+  }
+}
+
+/* Streaming cursor animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.streaming-cursor::after {
+  content: '▋';
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+  color: #38bdf8;
+}
