@@ -1,12 +1,12 @@
 import { Router, Request, Response } from "express";
 import { runArenaSession } from '../services/arena.service.js';
 import { ArenaSSEEvent } from '../types/arena.types.js';
-import { requireAuth } from '../middleware/auth.middleware.js';
 import { rateLimiter } from '../middleware/rateLimiter.middleware.js';
+import { getAuth } from '@clerk/express'
 
 const router = Router();
 
-router.post("/query", requireAuth, rateLimiter, async (req: Request, res: Response) => {
+router.post("/query", rateLimiter, async (req: Request, res: Response) => {
   const { prompt } = req.body;
 
   if (!prompt || typeof prompt !== "string") {

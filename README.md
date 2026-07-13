@@ -12,7 +12,7 @@ This project is built to demonstrate complex Server-Sent Events (SSE) orchestrat
 *   **Authentication**: Clerk
 *   **AI Models**:
     *   Model A: OpenAI SDK
-    *   Model B: Gemini SDK (`@google/generative-ai`)
+    *   Model B: Gemini SDK (`@google/genai`)
     *   Judge: OpenAI SDK
 *   **Styling**: Tailwind CSS (Dark theme, glassmorphism)
 
