@@ -22,7 +22,7 @@ export const runArenaSession = async (
     })
     .catch((error) => {
       console.error("Model A Error:", error);
-      emitEvent({ type: "modelA_error", data: { message: error.message || "Model A failed" } });
+      emitEvent({ type: "modelA_error", data: { message:"Having an issue with the LLM please try after sometime"} });
       emitEvent({ type: "modelA_done", data: { fullText: "", status: "error" } });
     });
 
@@ -36,7 +36,7 @@ export const runArenaSession = async (
     })
     .catch((error) => {
       console.error("Model B Error:", error);
-      emitEvent({ type: "modelB_error", data: { message: error.message || "Model B failed" } });
+      emitEvent({ type: "modelB_error", data: { message:"Having an issue with the LLM please try after sometime"} });
       emitEvent({ type: "modelB_done", data: { fullText: "", status: "error" } });
     });
 

@@ -1,9 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
+
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme {
   --color-glass: rgba(255, 255, 255, 0.05);
   --color-glassBorder: rgba(255, 255, 255, 0.1);
   --background-image-glass-gradient: linear-gradient(to bottom right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+  --color-void: #06070D;
+  --color-surface: rgba(255, 255, 255, 0.035);
+  --color-glassBorder: rgba(255, 255, 255, 0.08);
+
+  --color-arenaA: #8B5CF6;
+  --color-arenaA-light: #A78BFA;
+  --color-arenaB: #06D6A0;
+  --color-arenaB-light: #34F5C5;
+  --color-arenaGold: #FBBF24;
+  --color-arenaGold-light: #FDE68A;
+  --color-arenaCrimson: #F43F5E;
+  --color-arenaCrimson-light: #FB7185;
+
+  --font-display: "Hanken Grotesk", sans-serif;
+  --font-body: "Hanken Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
 }
 
 @layer base {
@@ -34,3 +54,96 @@
   margin-left: 2px;
   color: #38bdf8;
 }
+
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(139, 92, 246, 0.15), transparent),
+    radial-gradient(ellipse 80% 50% at 80% -10%, rgba(6, 214, 160, 0.12), transparent),
+    #06070D;
+  font-family: "Hanken Grotesk", sans-serif;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-button {
+  background: linear-gradient(135deg, #8B5CF6, #06D6A0);
+  border-radius: 0.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.glass-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.5);
+}
+.glass-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.streaming-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  margin-left: 2px;
+  background: currentColor;
+  vertical-align: text-bottom;
+  animation: blink 0.9s steps(2, start) infinite;
+  border-radius: 1px;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 var(--ring-color, rgba(251, 191, 36, 0.5)); }
+  70%  { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+}
+.vs-orb-pulse {
+  animation: pulse-ring 2.2s ease-out infinite;
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-reveal {
+  animation: fade-in-up 0.5s ease-out both;
+}
+
+.corner-glow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 9999px;
+  filter: blur(70px);
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 0;
+}
+
+.arena-prose {
+  --tw-prose-body: rgb(203 213 225);
+  --tw-prose-headings: rgb(241 245 249);
+  --tw-prose-bold: rgb(241 245 249);
+  --tw-prose-links: var(--accent, #8B5CF6);
+  --tw-prose-code: var(--accent, #8B5CF6);
+  --tw-prose-quotes: rgb(148 163 184);
+  --tw-prose-quote-borders: rgba(255, 255, 255, 0.15);
+  --tw-prose-hr: rgba(255, 255, 255, 0.1);
+  --tw-prose-bullets: rgba(255, 255, 255, 0.3);
+}
+.arena-prose p { margin-top: 0.5em; margin-bottom: 0.5em; }
+.arena-prose pre { background: transparent !important; padding: 0 !important; }
+.arena-prose code::before,
+.arena-prose code::after { content: "" !important; }

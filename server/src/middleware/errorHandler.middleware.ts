@@ -4,7 +4,7 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
   console.error("Unhandled Error:", err);
   
   const status = err.status || 500;
-  let message="Having and issue with the LLM, please try after sometime"
+  let message=err.message;
   if (status === "429"){
     message="You have exceed you daily limit"
   }

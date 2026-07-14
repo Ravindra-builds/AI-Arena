@@ -7,6 +7,12 @@ import { getAuth } from '@clerk/express'
 const router = Router();
 
 router.post("/query", rateLimiter, async (req: Request, res: Response) => {
+   const { isAuthenticated } = getAuth(req)
+
+  if (!isAuthenticated) {
+    res.status(401).json({ error: 'Unauthorized' })
+    return
+  }
   const { prompt } = req.body;
 
   if (!prompt || typeof prompt !== "string") {

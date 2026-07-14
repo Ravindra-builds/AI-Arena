@@ -10,7 +10,10 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/arena",clerkMiddleware(), arenaRoutes);
-
+ 
 app.use(errorHandler);
 
+app.get("/health",(req,res)=>{
+    return res.json({message:"Server running fine!"})
+})
 export default app;
