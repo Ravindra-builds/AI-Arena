@@ -40,7 +40,7 @@ export const JudgeVerdictPanel: React.FC<JudgeVerdictPanelProps> = ({ text, stat
       <h3 className="relative z-10 text-xl font-display font-bold mb-6 text-slate-100 flex items-center border-b border-glassBorder pb-4">
         <Scale className="w-5 h-5 mr-3 text-arenaGold" />
         Judge's Verdict
-        <span className="ml-auto text-xs font-mono text-slate-600 uppercase tracking-wider">gpt-4o-mini · arbiter</span>
+        <span className="ml-auto flex gap-1 text-xs font-mono text-slate-500 uppercase tracking-wider"><img src="/chatgpt-icon.png" alt="J" className="w-4 h-4"/> gpt-4o-mini · arbiter</span>
       </h3>
 
       <div className="relative z-10 min-h-[150px] text-slate-300">

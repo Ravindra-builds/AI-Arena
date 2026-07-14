@@ -1,6 +1,7 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
 import { MarkdownRenderer } from "./MarkdownRenderer";
+import { Img } from "katex/src/domTree.js";
 
 type Accent = "violet" | "teal";
 
@@ -47,11 +48,11 @@ export const ResponsePanel: React.FC<ResponsePanelProps> = ({
             className="w-9 h-9 rounded-lg flex items-center justify-center font-display font-bold text-sm flex-shrink-0"
             style={{ background: c.badgeBg, color: c.text, border: `1px solid ${c.ring}55` }}
           >
-            {title === "Response A" ? "A" : "B"}
+            {title === "Response A" ? <img src="/chatgpt-icon.png" alt="A" className="h-full w-full"/> : <img src="/google-gemini-icon.png" alt="B" className="h-full w-full" /> }
           </div>
           <div>
             <h3 className="text-base font-display font-semibold text-slate-100 leading-tight">{title}</h3>
-            <p className="text-xs text-slate-500 font-mono">{llm} · {model}</p>
+            <p className="text-xs text-slate-400 font-mono"><b>{llm}</b>·{model}</p>
           </div>
         </div>
         {status === "streaming" && (
@@ -81,8 +82,8 @@ export const ResponsePanel: React.FC<ResponsePanelProps> = ({
         )}
 
         {status === "error" && (
-          <div className="text-arenaCrimson bg-arenaCrimson/10 p-4 rounded-lg border border-arenaCrimson/30 font-body">
-            <strong>⚠ Error:</strong> {error}
+          <div className="text-shadow-arenaCrimson-light bg-arenaCrimson/8 p-4 rounded-lg border border-arenaCrimson/30 font-body">
+            <strong className="text-amber-100">⚠ Error:</strong> {error}
           </div>
         )}
       </div>
