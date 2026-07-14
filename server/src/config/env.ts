@@ -9,7 +9,7 @@ export const config = {
   clerkSecretKey: process.env.CLERK_SECRET_KEY || "",
   geminiModel:process.env.GEMINI_MODEL || "gemini-3.5-flash",
   openaiModel:process.env.OPENAI_MODEL ||"",
-  judgeModel:process.env.JUDGE_MODEL || ""
+  judgeModel:process.env.JUDGE_MODEL || "",
 };
 
 export const validateEnv = () => {

@@ -38,8 +38,7 @@ router.post("/query", rateLimiter, async (req: Request, res: Response) => {
   };
 
   req.on("close", () => {
-    // Client disconnected early. In a more complex setup we might try to abort the LLM streams.
-    // For now, the requests will just finish in the background.
+    // Client disconnected early.so later we can abort the current req
     console.log("Client disconnected");
     res.end();
   });

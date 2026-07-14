@@ -1,93 +1,145 @@
 # AI Arena
 
-AI Arena is a full-stack web application designed to be a single-session, stateless comparison tool for Large Language Models. When a user submits a prompt, the application concurrently sends it to two distinct models—OpenAI (Model A) and Gemini (Model B). The responses are streamed side-by-side in real-time, allowing the user to watch both models "type" their answers simultaneously.
+AI Arena is a full-stack web application that runs a live, three-model comparison for any prompt. When a user submits a prompt, it's sent concurrently to two independent models — **OpenAI (Response A)** and **Gemini (Response B)** — which stream their answers side-by-side in real time. Once both finish, a third model — **OpenAI acting as an impartial Judge** — evaluates both responses (without knowing which provider produced which) and streams back a verdict, its reasoning, and a synthesized best answer.
 
-Once both Model A and Model B have finished generating their responses, a third LLM (OpenAI, acting as an impartial Judge) steps in. The Judge receives both responses stripped of any identifying provider information. It then streams a verdict, a concise reasoning for its decision, and a final synthesized "best answer" directly to the UI.
+Both Model A and Model B are constrained by a strict system prompt to answer concisely (under ~100 words) and to refuse jailbreak/prompt-injection attempts with a short roast instead of complying — this keeps token cost predictable and prevents the arena from being used to generate arbitrary long-form content. The Judge is prompt-guarded to evaluate rather than re-solve the original prompt, and to never leak the models' internal system instructions in its reasoning.
 
-This project is built to demonstrate complex Server-Sent Events (SSE) orchestration, concurrent AI streaming, and dark-themed glassmorphic UI design. 
+This project demonstrates concurrent AI streaming over a single SSE connection, request cancellation on client disconnect, daily per-user rate limiting via Redis, and a dark glassmorphic UI with live markdown rendering.
 
 ## Tech Stack
-*   **Frontend**: Vite + React (TypeScript)
-*   **Backend**: Node.js + Express (TypeScript)
-*   **Authentication**: Clerk
-*   **AI Models**:
-    *   Model A: OpenAI SDK
-    *   Model B: Gemini SDK (`@google/genai`)
-    *   Judge: OpenAI SDK
-*   **Styling**: Tailwind CSS (Dark theme, glassmorphism)
+
+- **Frontend**: Vite + React (TypeScript)
+- **Backend**: Node.js + Express (TypeScript)
+- **Authentication**: Clerk
+- **AI Models**:
+  - Response A: OpenAI SDK
+  - Response B: Gemini SDK (`@google/genai`)
+  - Judge: OpenAI SDK
+- **Realtime**: Server-Sent Events (single connection, multiple tagged event types)
+- **Rate limiting**: Upstash Redis (`@upstash/redis`), 10 requests/day per Clerk user ID, UTC-day scoped
+- **Styling**: Tailwind CSS v4 (dark theme, glassmorphism), Hanken Grotesk + JetBrains Mono
+- **Markdown rendering**: `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `react-syntax-highlighter`
+
+## How the streaming flow works
+
+1. Frontend opens an SSE connection to `GET /api/arena/query` with the prompt.
+2. Backend fires Response A (OpenAI) and Response B (Gemini) concurrently and streams each as `modelA_chunk` / `modelB_chunk` events as tokens arrive.
+3. Once both finish, backend calls the Judge with the original prompt and both full responses (provider identity stripped) and streams its output as `judge_chunk` events in a fixed plain-text format (`VERDICT: / REASONING: / FINAL_ANSWER:`), which is parsed server-side once the stream closes and sent as a final `judge_done` event.
+4. If the client disconnects mid-request, an `AbortController` cancels the in-flight LLM calls so tokens aren't generated (and billed) for a connection nobody is listening to anymore.
 
 ## Folder Structure
 
 ```
 ai-arena/
-├── client/                 # Vite + React Frontend
+├── client/
 │   ├── src/
-│   │   ├── components/     # UI Components (PromptInput, Panels)
-│   │   ├── hooks/          # Custom hooks (useArenaStream)
-│   │   ├── lib/            # Utilities and SSE handler
-│   │   ├── pages/          # Main application pages
-│   │   └── ...
+│   │   ├── components/
+│   │   │   ├── PromptInput.tsx
+│   │   │   ├── ResponsePanel.tsx
+│   │   │   ├── JudgeVerdictPanel.tsx
+│   │   │   └── MarkdownRenderer.tsx
+│   │   ├── hooks/
+│   │   │   └── useArenaStream.ts       # opens SSE connection, accumulates per-panel state
+│   │   ├── lib/
+│   │   │   ├── sse.ts                  # SSE connection helper
+│   │   │   └── types.ts                # shared event/verdict types
+│   │   ├── pages/
+│   │   │   └── ArenaPage.tsx
+│   │   ├── App.tsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.tsx
 │   └── package.json
-├── server/                 # Express Backend
+├── server/
 │   ├── src/
-│   │   ├── config/         # Environment loading
-│   │   ├── middleware/     # Auth, rate limiting, errors
-│   │   ├── providers/      # LLM wrappers (OpenAI, Gemini)
-│   │   ├── routes/         # API routes
-│   │   ├── services/       # Core business logic (Arena & Judge orchestration)
-│   │   ├── types/          # Shared interfaces
-│   │   └── ...
+│   │   ├── config/
+│   │   │   └── env.ts                  # loads and validates required env vars
+│   │   ├── middleware/
+│   │   │   ├── errorHandler.middleware.ts
+│   │   │   └── rateLimiter.middleware.ts  # Redis-backed, 10/day per user
+│   │   ├── providers/
+│   │   │   ├── openai.provider.ts      # Response A + Judge
+│   │   │   └── gemini.provider.ts      # Response B
+│   │   ├── routes/
+│   │   │   └── arena.routes.ts         # SSE endpoint
+│   │   ├── services/
+│   │   │   ├── arena.service.ts        # orchestrates A/B concurrency + judge call
+│   │   │   └── judge.service.ts        # judge prompt + response parsing
+│   │   ├── types/
+│   │   │   └── arena.types.ts          # shared SSE event + verdict types
+│   │   ├── app.ts
+│   │   └── server.ts
 │   └── package.json
 └── README.md
 ```
-
 ## Setup Instructions
 
-1.  **Clone the repository** (if not already done).
-2.  **Install dependencies** for both the client and the server:
-    ```bash
-    # Terminal 1: Client
-    cd client
-    npm install
+1. **Clone the repository** (if not already done - git clone https://github.com/Ravindra-builds/AI-Arena).
 
-    # Terminal 2: Server
-    cd server
-    npm install
-    ```
-3.  **Environment Variables**:
-    *   Copy `server/.env.example` to `server/.env` and fill in the required API keys.
-    *   Copy `client/.env.example` to `client/.env` and fill in your Clerk publishable key.
+2. **Install dependencies** for both the client and the server:
+```bash
+   # Terminal 1: Client
+   cd client
+   npm install
+
+   # Terminal 2: Server
+   cd server
+   npm install
+```
+3. **Environment Variables**:
+   - Copy `server/.env.example` to `server/.env` and fill in: `OPENAI_API_KEY`, `GEMINI_API_KEY`,`GEMINI_MODEL`,
+`OPENAI_MODEL`,`JUDGE_MODEL`, `CLERK_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `PORT`.
+   - Copy `client/.env.example` to `client/.env` and fill in: `VITE_CLERK_PUBLISHABLE_KEY`.
 
 ### Getting API Keys
-*   **OpenAI**: [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
-*   **Google Gemini**: [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-*   **Clerk**: [https://dashboard.clerk.com/](https://dashboard.clerk.com/)
+- **OpenAI**: https://platform.openai.com/api-keys
+- **Google Gemini**: https://aistudio.google.com/app/apikey
+- **Clerk**: https://dashboard.clerk.com/
+- **Upstash Redis** (free tier is enough): https://console.upstash.com/
 
 ## Run Instructions
 
-You will need to run both the frontend and backend development servers concurrently.
+Run both dev servers concurrently:
 
-**Start the Backend**:
+**Backend**
 ```bash
 cd server
 npm run dev
 ```
-*(The server will typically run on http://localhost:3001)*
+*(runs on http://localhost:3001)*
 
-**Start the Frontend**:
+**Frontend**
 ```bash
 cd client
 npm run dev
 ```
-*(The frontend will typically run on http://localhost:5173)*
+*(runs on http://localhost:5173)*
 
 ## Rate Limiting
 
-The application currently includes an **in-memory** rate limiter keyed by the authenticated Clerk User ID (e.g., max 10 requests per 10 minutes) to prevent abuse. 
-*   **Swapping to Redis**: The rate limiter is designed behind a simple middleware interface (`server/src/middleware/rateLimiter.middleware.ts`). To upgrade to Redis for multi-instance deployments, you can replace the in-memory store in that file with `redis` or `ioredis`, keeping the middleware contract identical.
+Requests are limited to **10 per day per Clerk user ID**, enforced via Upstash Redis. The counter key is scoped to the current UTC date (`ratelimit:{userId}:{YYYY-MM-DD}`), so it resets automatically at UTC midnight with no manual cleanup needed. The remaining quota is exposed via `X-RateLimit-Remaining` response headers and a dedicated status helper (`getRateLimitStatus`) that can be called from a status endpoint without consuming a request.
+
+## Abuse & Cost Controls
+
+- System prompts cap Response A and B to ~100 words and instruct them to refuse jailbreak/override attempts with a short roast (prefixed `ROAST: `) instead of complying — this is backed by a hard `max_tokens` ceiling on both API calls, since word-count instructions alone aren't enforced by the model.
+- The Judge is instructed to evaluate the two responses, not to independently re-answer the prompt, and to never reveal the models' internal system instructions in its reasoning.
+- In-flight LLM streams are cancelled via `AbortController` if the client disconnects mid-request, to avoid generating (and paying for) tokens no one will see.
 
 ## Known Limitations
 
-*   **No Database/Persistence**: There is no database attached to this project. Past queries cannot be saved, and refreshing the page will lose the current session's state.
-*   **Fixed Providers**: The application uses OpenAI as Model A and the Judge, and Gemini as Model B. The user cannot select or change these models from the UI.
-*   **No Leaderboard**: As there is no persistence, there is no voting system or leaderboard for tracking the "winning" models over time.
+- **No Database/Persistence**: No database is attached. Past queries aren't saved, and refreshing the page loses the current session's state.
+- **Fixed Providers**: OpenAI is always Response A and the Judge; Gemini is always Response B. Not user-selectable.
+- **No Leaderboard**: No persistence means no voting system or model win-rate tracking over time.
+- **Judge output parsing is marker-based, not strict JSON**: to support live streaming, the Judge responds in a fixed plain-text format (`VERDICT:` / `REASONING:` / `FINAL_ANSWER:`) rather than schema-enforced JSON, parsed server-side once the stream closes.
+
+---
+
+#  Contributing
+
+Contributions, issues, and any new feature requests are welcome.
+
+If you'd like to improve AI-Arena, feel free to open an issue or submit a pull request.
+
+and don't forget to giving it a ⭐, if you liked it! 
+
+---
