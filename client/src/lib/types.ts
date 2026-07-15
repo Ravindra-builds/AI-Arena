@@ -14,3 +14,9 @@ export type ArenaSSEEvent =
   | { type: "judge_chunk"; data: { text: string } }
   | { type: "judge_done"; data: JudgeVerdict }
   | { type: "fatal_error"; data: { message: string } };
+
+  export interface RateLimitStatus {
+  total: number;
+  remaining: number;
+  resetAt: string;
+}

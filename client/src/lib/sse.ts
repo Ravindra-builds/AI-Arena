@@ -1,4 +1,5 @@
 import { type ArenaSSEEvent}from "./types";
+import { API_BASE_URL } from "./api";
 
 export const createArenaSSEConnection = async (
   prompt: string,
@@ -7,7 +8,7 @@ export const createArenaSSEConnection = async (
   onClose: () => void
 ) => {
   try {
-    const response = await fetch("http://localhost:3001/api/arena/query", {
+    const response = await fetch(`${API_BASE_URL}/api/arena/query`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

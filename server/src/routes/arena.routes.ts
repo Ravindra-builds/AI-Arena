@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { runArenaSession } from '../services/arena.service.js';
 import { ArenaSSEEvent } from '../types/arena.types.js';
-import { rateLimiter } from '../middleware/rateLimiter.middleware.js';
+import { rateLimiter,getRateLimitStatus } from '../middleware/rateLimiter.middleware.js';
 import { getAuth } from '@clerk/express'
 
 const router = Router();
@@ -52,6 +52,28 @@ router.post("/query", rateLimiter, async (req: Request, res: Response) => {
     if (!res.writableEnded) {
       res.end();
     }
+  }
+});
+
+router.get("/rate-limit-status",  async (req: Request, res: Response) => {
+
+  const { isAuthenticated , userId} = getAuth(req)
+
+  if (!isAuthenticated) {
+    res.status(401).json({ error: 'Unauthorized' })
+    return
+  }
+
+  if (!userId) {
+    return res.status(401).json({ error: { message: "Unauthorized", code: "UNAUTHORIZED" } });
+  }
+
+  try {
+    const status = await getRateLimitStatus(userId);
+    res.json(status);
+  } catch (err) {
+    console.error("Failed to fetch rate limit status:", err);
+    res.status(500).json({ error: { message: "Failed to fetch rate limit status", code: "INTERNAL_ERROR" } });
   }
 });
 

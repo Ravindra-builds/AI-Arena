@@ -4,6 +4,7 @@ dotenv.config();
 
 export const config = {
   port: process.env.PORT || 3001,
+  clientURL:process.env.CLIENT_URL,
   openaiApiKey: process.env.OPENAI_API_KEY || "",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   clerkSecretKey: process.env.CLERK_SECRET_KEY || "",

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { Redis } from "@upstash/redis";
+import { getAuth } from '@clerk/express'
 
 if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
   throw new Error("Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN");
@@ -83,19 +84,17 @@ export async function getRateLimitStatus(userId: string): Promise<RateLimitStatu
 
 export const rateLimiter = async (req: Request, res: Response, next: NextFunction) => {
   // @ts-ignore - Clerk attaches auth to req
-  const userId = req.auth?.userId;
+   const {userId} = getAuth(req)
 
   if (!userId) {
     return next(); 
   }
 
   const key = buildRateLimitKey(userId);
-  console.log("key for redis:",key);
 
   try {
     const count = await redis.incr(key);
 
-    console.log("count is:",count);
 
     if (count === 1) {
       await redis.expire(key, secondsUntilNextISTMidnight());

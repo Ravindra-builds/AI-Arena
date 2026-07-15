@@ -88,8 +88,8 @@ ai-arena/
 ```
 3. **Environment Variables**:
    - Copy `server/.env.example` to `server/.env` and fill in: `OPENAI_API_KEY`, `GEMINI_API_KEY`,`GEMINI_MODEL`,
-`OPENAI_MODEL`,`JUDGE_MODEL`, `CLERK_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `PORT`.
-   - Copy `client/.env.example` to `client/.env` and fill in: `VITE_CLERK_PUBLISHABLE_KEY`.
+`OPENAI_MODEL`,`JUDGE_MODEL`, `CLERK_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `PORT`,`CLIENT_URL`.
+   - Copy `client/.env.example` to `client/.env` and fill in: `VITE_CLERK_PUBLISHABLE_KEY`,`VITE_API_BASE_URL`.
 
 ### Getting API Keys
 - **OpenAI**: https://platform.openai.com/api-keys

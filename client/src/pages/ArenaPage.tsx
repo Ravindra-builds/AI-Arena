@@ -4,11 +4,26 @@ import { PromptInput } from "../components/PromptInput";
 import { ResponsePanel } from "../components/ResponsePanel";
 import { JudgeVerdictPanel } from "../components/JudgeVerdictPanel";
 import { useArenaStream } from "../hooks/useArenaStream";
+import { useRateLimitStatus } from "../hooks/useRateLimitStatus";
 import { AlertCircle, Swords } from "lucide-react";
 
 export const ArenaPage: React.FC = () => {
   const { modelA, modelB, judge, globalError, isSessionActive, startSession } = useArenaStream();
+  const { status: rateLimit, refetch: refetchRateLimit } = useRateLimitStatus();
+
+  const handleSubmit = async (prompt: string) => {
+    await startSession(prompt);
+    refetchRateLimit(); // count update after the req complete
+  };
   const bothStreaming = modelA.isStreaming && modelB.isStreaming;
+
+  const badgeColor = !rateLimit
+    ? ""
+    : rateLimit.remaining <= 2
+      ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
+      : rateLimit.remaining <= 5
+        ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300"
+        : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300";
 
   return (
     <div className="min-h-screen p-4 md:p-8 flex flex-col max-w-7xl mx-auto font-body">
@@ -22,7 +37,44 @@ export const ArenaPage: React.FC = () => {
           </h1>
           <p className="text-slate-500 mt-2 font-mono text-sm">A Self-Consistency Answer Engine.</p>
         </div>
-        <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: "w-10 h-10 border-2 border-slate-700" } }} />
+        <div className="flex items-center gap-4">
+          {rateLimit && (
+                <div>
+                  {rateLimit && (
+                    <div
+                      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors ${badgeColor}`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          rateLimit.remaining <= 2
+                            ? "bg-red-500"
+                            : rateLimit.remaining <= 5
+                              ? "bg-amber-500"
+                              : "bg-emerald-500"
+                        }`}
+                      />
+
+                      {/* Mobile */}
+                      <span className="sm:hidden">
+                        {rateLimit.remaining}/{rateLimit.total} msg
+                      </span>
+
+                      {/* Tablet */}
+                      <span className="hidden sm:inline lg:hidden">
+                        {rateLimit.remaining}/{rateLimit.total} messages left
+                      </span>
+
+                      {/* Desktop */}
+                      <span className="hidden lg:inline">
+                        {rateLimit.remaining} of {rateLimit.total} messages left
+                        today
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+          <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: "w-10 h-10 border-2 border-slate-700" } }} />
+        </div>
       </header>
 
       {globalError && (
@@ -32,7 +84,7 @@ export const ArenaPage: React.FC = () => {
         </div>
       )}
 
-      <PromptInput onSubmit={startSession} disabled={isSessionActive} />
+      <PromptInput onSubmit={handleSubmit} disabled={isSessionActive} />
 
       <main className="flex-grow mt-12 flex flex-col gap-8">
         <div className="relative grid grid-cols-1 md:grid-cols-2 gap-8">
