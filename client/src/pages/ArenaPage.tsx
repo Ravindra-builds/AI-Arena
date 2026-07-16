@@ -94,7 +94,7 @@ export const ArenaPage: React.FC = () => {
             error={modelA.error} highlight={judge.verdict?.verdict === "A"}
           />
           <ResponsePanel
-            llm="Gemini" model="gemini-3.5-flash" title="Response B" accent="teal"
+            llm="Gemini" model="gemini-3.5-flash-lite" title="Response B" accent="teal"
             text={modelB.text} status={modelB.status} isStreaming={modelB.isStreaming}
             error={modelB.error} highlight={judge.verdict?.verdict === "B"}
           />

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SendHorizontal, Swords } from "lucide-react";
+import { SendHorizontal, Swords, MessageSquareQuote } from "lucide-react";
 
 interface PromptInputProps {
   onSubmit: (prompt: string) => void;
@@ -9,10 +9,12 @@ interface PromptInputProps {
 export const PromptInput: React.FC<PromptInputProps> = ({ onSubmit, disabled }) => {
   const [prompt, setPrompt] = useState("");
   const [focused, setFocused] = useState(false);
+  const [submittedPrompt, setSubmittedPrompt] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (prompt.trim() && !disabled) {
+      setSubmittedPrompt(prompt.trim());
       onSubmit(prompt);
       setPrompt("");
     }
@@ -47,6 +49,17 @@ export const PromptInput: React.FC<PromptInputProps> = ({ onSubmit, disabled }) 
           <SendHorizontal className="w-5 h-5 text-white" />
         </button>
       </div>
+
+      {submittedPrompt && (
+        <div className="flex items-start gap-2 mt-4 px-1 animate-reveal">
+          <MessageSquareQuote className="w-4 h-4 text-arenaA mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-slate-400 font-body leading-relaxed">
+            <span className="text-slate-500">Asked:</span>{" "}
+            <span className="text-slate-300">{submittedPrompt}</span>
+          </p>
+        </div>
+      )}
+
       <p className="text-center text-xs text-slate-600 mt-3 font-mono">
         Two models answer independently · a third one judges
       </p>

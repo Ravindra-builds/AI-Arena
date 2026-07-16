@@ -1,7 +1,6 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
 import { MarkdownRenderer } from "./MarkdownRenderer";
-import { Img } from "katex/src/domTree.js";
 
 type Accent = "violet" | "teal";
 
