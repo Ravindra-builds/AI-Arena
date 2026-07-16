@@ -17,7 +17,7 @@ const VERDICT_STYLE: Record<string, { label: string; color: string; bg: string; 
   both_incorrect: { label: "Both incorrect", color: "#FB7185", bg: "rgba(244,63,94,0.12)", border: "#F43F5E", icon: <AlertTriangle className="w-4 h-4 mr-2" /> },
 };
 
-export const JudgeVerdictPanel: React.FC<JudgeVerdictPanelProps> = ({ text, status, isStreaming, verdict }) => {
+export const JudgeVerdictPanel: React.FC<JudgeVerdictPanelProps> = ({ text, status, verdict }) => {
   const badge = (v: string) => {
     const s = VERDICT_STYLE[v] ?? VERDICT_STYLE.both_incorrect;
     return (
