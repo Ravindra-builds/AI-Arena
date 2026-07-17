@@ -30,6 +30,7 @@ export const streamOpenAI = async (
 ): Promise<string> => {
   const stream = await openai.chat.completions.create({
     model: openaimodel,
+    max_tokens:200,
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: prompt },
@@ -55,6 +56,7 @@ export const streamJudge = async (
 ): Promise<string> => {
   const stream = await openai.chat.completions.create({
     model: judgeModel,
+    max_tokens:400,
     messages: [{ role: "system", content: systemPrompt }],
     stream: true,
     temperature: 0.1,

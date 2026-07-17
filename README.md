@@ -16,7 +16,8 @@ This project demonstrates concurrent AI streaming over a single SSE connection, 
   - Response B: Gemini SDK (`@google/genai`)
   - Judge: OpenAI SDK
 - **Realtime**: Server-Sent Events (single connection, multiple tagged event types)
-- **Rate limiting**: Upstash Redis (`@upstash/redis`), 10 requests/day per Clerk user ID, UTC-day scoped
+- **Rate limiting**: Upstash Redis (`@upstash/redis`), 10 requests/day per Clerk user ID
+
 - **Styling**: Tailwind CSS v4 (dark theme, glassmorphism), Hanken Grotesk + JetBrains Mono
 - **Markdown rendering**: `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `react-syntax-highlighter`
 
@@ -26,6 +27,51 @@ This project demonstrates concurrent AI streaming over a single SSE connection, 
 2. Backend fires Response A (OpenAI) and Response B (Gemini) concurrently and streams each as `modelA_chunk` / `modelB_chunk` events as tokens arrive.
 3. Once both finish, backend calls the Judge with the original prompt and both full responses (provider identity stripped) and streams its output as `judge_chunk` events in a fixed plain-text format (`VERDICT: / REASONING: / FINAL_ANSWER:`), which is parsed server-side once the stream closes and sent as a final `judge_done` event.
 4. If the client disconnects mid-request, an `AbortController` cancels the in-flight LLM calls so tokens aren't generated (and billed) for a connection nobody is listening to anymore.
+---
+
+# 🏗 Architecture
+
+                     User
+                      │
+                      ▼
+              SSE Request (prompt)
+                      │
+                      ▼
+              Express Server
+                      │
+              ┌───────┴───────┐
+              ▼               ▼
+         Clerk Auth      Rate Limiter
+                              │
+                              ▼
+                       Upstash Redis
+                      (10 req/day/user)
+                              │
+                              ▼
+                       Arena Service
+                              │
+              ┌───────────────┴───────────────┐
+              ▼                                ▼
+          OpenAI (A)                       Gemini (B)
+        streamed live                    streamed live
+              │                                │
+              └───────────────┬────────────────┘
+                              ▼
+                      Both responses done
+                              │
+                              ▼
+                       Judge (OpenAI)
+                    blind A/B evaluation
+                              │
+                              ▼
+                 VERDICT / REASONING / ANSWER
+                      (streamed, parsed)
+                              │
+                              ▼
+                    Sent back to client
+                     (live SSE events)
+
+---
 
 ## Folder Structure
 
@@ -87,9 +133,33 @@ ai-arena/
    npm install
 ```
 3. **Environment Variables**:
-   - Copy `server/.env.example` to `server/.env` and fill in: `OPENAI_API_KEY`, `GEMINI_API_KEY`,`GEMINI_MODEL`,
-`OPENAI_MODEL`,`JUDGE_MODEL`, `CLERK_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `PORT`,`CLIENT_URL`.
-   - Copy `client/.env.example` to `client/.env` and fill in: `VITE_CLERK_PUBLISHABLE_KEY`,`VITE_API_BASE_URL`.
+   - Copy `server/.env.example` to `server/.env`
+ # --- AI Provider Keys ---
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=...
+
+# --- Model Selection ---
+OPENAI_MODEL=gpt-4o-mini
+GEMINI_MODEL=gemini-3.1-flash-lite
+JUDGE_MODEL=gpt-4o
+
+# --- Auth ---
+CLERK_SECRET_KEY=sk_test_...
+
+# --- Rate Limiting (Upstash Redis) ---
+UPSTASH_REDIS_REST_URL=https://your-instance.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-token
+
+# --- Server Config ---
+PORT=3001
+CLIENT_URL=http://localhost:5173
+
+   - Copy `client/.env.example` to `client/.env`
+# --- Auth ---
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+
+# --- API ---
+VITE_API_BASE_URL=http://localhost:3001
 
 ### Getting API Keys
 - **OpenAI**: https://platform.openai.com/api-keys
