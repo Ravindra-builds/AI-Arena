@@ -134,33 +134,43 @@ ai-arena/
 ```
 3. **Environment Variables**:
    - Copy `server/.env.example` to `server/.env`
- # --- AI Provider Keys ---
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=...
+```bash
 
-# --- Model Selection ---
-OPENAI_MODEL=gpt-4o-mini
-GEMINI_MODEL=gemini-3.1-flash-lite
-JUDGE_MODEL=gpt-4o
-
-# --- Auth ---
-CLERK_SECRET_KEY=sk_test_...
-
-# --- Rate Limiting (Upstash Redis) ---
-UPSTASH_REDIS_REST_URL=https://your-instance.upstash.io
-UPSTASH_REDIS_REST_TOKEN=your-upstash-token
-
-# --- Server Config ---
-PORT=3001
+  PORT=3001
 CLIENT_URL=http://localhost:5173
 
+# AI Providers
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=AIza...
+
+# Auth (Clerk)
+CLERK_SECRET_KEY=sk_test_...
+
+#AI Models
+GEMINI_MODEL=gemini-3.1-flash-lite
+OPENAI_MODEL=gpt-4o-mini
+
+#Judge Model
+JUDGE_MODEL=gpt-4o #make sure you use a beeter reasoning model for the best possible result)
+
+#Upstash Redis (for caching or ratelimiting)
+
+UPSTASH_REDIS_REST_URL=your_upstash_rest_url
+
+UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
+
+```
+
    - Copy `client/.env.example` to `client/.env`
-# --- Auth ---
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+   
+   ```bash
+   #clerk publishable key
+   VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 
-# --- API ---
-VITE_API_BASE_URL=http://localhost:3001
-
+  #server base url
+   VITE_API_BASE_URL=http://localhost:3001
+```
+    
 ### Getting API Keys
 - **OpenAI**: https://platform.openai.com/api-keys
 - **Google Gemini**: https://aistudio.google.com/app/apikey
